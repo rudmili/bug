@@ -32,7 +32,12 @@
   font-family: var(--font-ui);
   white-space: normal;
 }
-.confirm::backdrop { background: rgb(0 0 0 / 0.6); }
+.confirm:modal { overscroll-behavior: contain; }
+.confirm::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / 0.6);
+}
 .confirm__title { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
 .confirm__text { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .confirm__actions { display: flex; justify-content: flex-end; gap: 8px; }

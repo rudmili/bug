@@ -36,7 +36,11 @@ export function ConfirmDialog({ open, title, detail, confirmLabel, onClose }: Co
       className="confirm"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-detail`}
-      onClose={(e) => onClose(e.currentTarget.returnValue === 'confirm')}
+      onClose={(e) => {
+        const confirmed = e.currentTarget.returnValue === 'confirm';
+        e.currentTarget.returnValue = '';
+        onClose(confirmed);
+      }}
     >
       <form method="dialog">
         <h2 id={`${id}-title`} className="confirm__title">
