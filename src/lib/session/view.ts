@@ -71,11 +71,11 @@ const STACK_LIMIT = 0x0000;
 
 function memoryRows(m: Machine, seg: number, start: number, hot: ReadonlySet<number>): MemoryRowView[] {
   const ip = phys(m.sregs[CS], m.ip);
-  return Array.from({ length: ROWS }, (_, r) => {
+  return Array.from({ length: ROWS }, (_row, r) => {
     const row = (start + r * 16) & 0xffff;
     return {
       address: hex4(row),
-      bytes: Array.from({ length: 16 }, (_, i) => {
+      bytes: Array.from({ length: 16 }, (_col, i) => {
         const addr = phys(seg, row + i);
         const value = m.mem[addr];
         return { value: hex2(value), nonZero: value !== 0, changed: hot.has(addr), isIp: addr === ip };

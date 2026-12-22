@@ -43,11 +43,11 @@ const FLAGS: FlagView[] = [
 const PROGRAM = [0xb4, 0x08, 0x80, 0xc4, 0x03, 0x80, 0xec, 0x0c, 0x88, 0x26, 0x00, 0x20];
 
 function rows(start: number, fill: (offset: number) => ByteView): MemoryRowView[] {
-  return Array.from({ length: 8 }, (_, r) => {
+  return Array.from({ length: 8 }, (_row, r) => {
     const base = start + r * 16;
     return {
       address: base.toString(16).toUpperCase().padStart(4, '0'),
-      bytes: Array.from({ length: 16 }, (_, i) => fill(base + i)),
+      bytes: Array.from({ length: 16 }, (_col, i) => fill(base + i)),
     };
   });
 }
