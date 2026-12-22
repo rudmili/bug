@@ -70,6 +70,8 @@ export function MemoryWindow({ id, window: win, onMove }: MemoryWindowProps) {
         </button>
         <form className="memnav__go" onSubmit={go}>
           <input
+            id={`${id}-goto`}
+            name="address"
             className="memnav__input"
             type="text"
             value={address}
