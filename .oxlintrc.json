@@ -13,7 +13,7 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "react/jsx-key": "error",
-    "eslint/no-underscore-dangle": ["warn", { "allow": ["__APP_VERSION__", "__APP_COMMIT__"] }]
+    "eslint/no-underscore-dangle": ["warn", { "allow": ["__APP_VERSION__"] }]
   },
   "ignorePatterns": ["dist/**", "coverage/**", "src/service-worker.js"]
 }

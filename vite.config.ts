@@ -5,35 +5,32 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
 
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
-
-// Commit corto del build; Cloudflare Pages lo da en CF_PAGES_COMMIT_SHA, en local se pregunta a git
-function commitId() {
-  const sha = process.env.CF_PAGES_COMMIT_SHA
-  if (sha) return sha.slice(0, 7)
+// Versión desde el tag de git (en CI por tag viene en GITHUB_REF_NAME; en local se pregunta a git)
+function resolveVersion() {
+  if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME) {
+    return process.env.GITHUB_REF_NAME.replace(/^v/, '')
+  }
   try {
-    return execSync('git rev-parse --short=7 HEAD', { encoding: 'utf8' }).trim()
+    return execSync('git describe --tags --abbrev=0', { encoding: 'utf8' }).trim().replace(/^v/, '')
   } catch {
-    return 'unknown'
+    const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+    return pkg.version
   }
 }
 
-// Versión SemVer con el commit como metadato de build: 1.0.0+5ea9401
-const commit = commitId()
-const appVersion = `${version}+${commit}`
+const version = resolveVersion()
 
 // https://vite.dev/config/
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
-    __APP_COMMIT__: JSON.stringify(commit),
   },
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     {
       name: 'app-version',
-      transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'version', content: appVersion }, injectTo: 'head' }],
+      transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'version', content: version }, injectTo: 'head' }],
     },
     {
       // sw.js con la versión y la lista de archivos del build (ver src/service-worker.js)
@@ -44,7 +41,7 @@ export default defineConfig({
         const files = Object.keys(bundle).filter((file) => file !== 'index.html' && !file.endsWith('.woff'))
         const precache = ['/', '/favicon.svg', '/manifest.webmanifest', ...files.map((file) => `/${file}`)]
         const source = readFileSync(new URL('./src/service-worker.js', import.meta.url), 'utf8')
-          .replace('__VERSION__', appVersion)
+          .replace('__VERSION__', version)
           .replace('__PRECACHE__', JSON.stringify(precache))
         this.emitFile({ type: 'asset', fileName: 'sw.js', source })
       },

@@ -1,7 +1,7 @@
 const REPO_URL = 'https://github.com/rudmili/bug';
 
 /**
- * Versión del build (SemVer + commit) y enlace al repositorio.
+ * Versión del build (SemVer) y enlace al repositorio.
  * Se monta en dos sitios y el CSS decide cuál se ve:
  *   - info--tabs: móvil y tableta, junto a las pestañas
  *   - info--rail: notebook y escritorio, en la cabecera del rail izquierdo
@@ -11,13 +11,12 @@ export function AppInfo({ className }: { className: string }) {
     <div className={`info ${className}`}>
       <a
         className="info__version"
-        href={`${REPO_URL}/commit/${__APP_COMMIT__}`}
-        title={`Ver el commit ${__APP_COMMIT__} en GitHub`}
+        href={`${REPO_URL}/releases/tag/v${__APP_VERSION__}`}
+        title={`Ver la versión v${__APP_VERSION__} en GitHub`}
         target="_blank"
         rel="noreferrer"
       >
         v{__APP_VERSION__}
-        <span className="info__commit">+{__APP_COMMIT__}</span>
       </a>
       <a
         className="info__repo"
