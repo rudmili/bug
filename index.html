@@ -8,34 +8,65 @@
       name="description"
       content="Simulador del DEBUG de MS-DOS en el navegador: escribe instrucciones assembler 8086, ejecútalas paso a paso y observa registros, banderas, memoria y pila."
     />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta
+      name="keywords"
+      content="DEBUG 8086, simulador 8086, assembler 8086, ensamblador 8086, MS-DOS DEBUG, DOSBox, arquitectura de computadoras, registros 8086, memoria, pila"
+    />
+    <meta name="author" content="Mikell Bobadila" />
+    <meta name="application-name" content="Simulador DEBUG 8086" />
+    <meta name="apple-mobile-web-app-title" content="DEBUG 8086" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://bug.mikell.com.ar/" />
     <meta name="theme-color" content="#050507" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
-    <!-- Vista previa al compartir el enlace -->
+    <!-- Open Graph (Facebook, WhatsApp, Instagram, Discord, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Simulador DEBUG 8086" />
     <meta property="og:locale" content="es_AR" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="es_MX" />
     <meta property="og:url" content="https://bug.mikell.com.ar/" />
     <meta property="og:title" content="Simulador DEBUG 8086 · Assembler de MS-DOS en el navegador" />
     <meta
       property="og:description"
-      content="Escribe instrucciones assembler 8086, ejecútalas paso a paso y observa registros, banderas, memoria y pila, como en el DEBUG de MS-DOS."
+      content="Escribe instrucciones assembler 8086, ejecútalas paso a paso y observa registros, banderas, memoria navegable y pila, como en el DEBUG de MS-DOS."
     />
     <meta property="og:image" content="https://bug.mikell.com.ar/og-image.png" />
+    <meta property="og:image:secure_url" content="https://bug.mikell.com.ar/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Terminal de DEBUG con un programa ejecutado paso a paso y el panel de registros, banderas, memoria y pila" />
+    <meta
+      property="og:image:alt"
+      content="Tarjeta del Simulador DEBUG 8086 con el rail izquierdo de registros y banderas, terminal de comandos y panel inferior de memoria y pila"
+    />
+
+    <!-- Twitter / X y embeds grandes de Discord -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://bug.mikell.com.ar/" />
+    <meta name="twitter:title" content="Simulador DEBUG 8086 · Assembler de MS-DOS en el navegador" />
+    <meta
+      name="twitter:description"
+      content="Escribe instrucciones assembler 8086, ejecútalas paso a paso y observa registros, banderas, memoria navegable y pila en el navegador."
+    />
+    <meta name="twitter:image" content="https://bug.mikell.com.ar/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Tarjeta del Simulador DEBUG 8086 con el rail izquierdo de registros y banderas, terminal de comandos y panel inferior de memoria y pila"
+    />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Simulador DEBUG 8086",
+        "alternateName": "DEBUG 8086",
         "url": "https://bug.mikell.com.ar/",
         "description": "Simulador del programa DEBUG de MS-DOS: ensambla instrucciones del 8086, ejecútalas paso a paso y observa registros, banderas, memoria y pila.",
         "applicationCategory": "EducationalApplication",
@@ -43,11 +74,26 @@
         "browserRequirements": "Requiere JavaScript",
         "inLanguage": "es",
         "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Mikell Bobadila"
+        },
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "featureList": [
+          "Ensamblador y desensamblador 8086 compatible con DEBUG de MS-DOS",
+          "Ejecución paso a paso (t, p) y continua (g)",
+          "Inspección en vivo de registros, banderas, memoria de código, datos y pila",
+          "Funciona sin conexión (PWA) y permite compartir programas por enlace"
+        ],
         "image": "https://bug.mikell.com.ar/og-image.png",
         "screenshot": "https://bug.mikell.com.ar/og-image.png"
       }
     </script>
-
   </head>
   <body>
     <div id="root"></div>
