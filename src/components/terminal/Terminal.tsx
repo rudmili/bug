@@ -54,7 +54,7 @@ export function Terminal({ lines, prompt, onSubmit, history, busy, waiting, chil
   // Mantiene a la vista la última línea
   useEffect(() => {
     const el = outRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el && lines.length > 0) el.scrollTop = el.scrollHeight;
   }, [lines]);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
