@@ -112,16 +112,26 @@ Hecho con React 19, TypeScript, Vite y el React Compiler. La lógica del simulad
 
 ```
 src/
-  debug/   lógica del simulador, un módulo por archivo con sus tests
-           hex → state → memory → flags → decoder → disassembler
-           → executor → dos → assembler → commands → view → session
-           host y worker la sirven desde otro hilo
-  ui/      componentes de la interfaz, estilos y sus tests (jsdom)
+  main.tsx            punto de entrada y registro del service worker
+  App.tsx             composición principal de la aplicación
+  components/         componentes React (common/, terminal/, state-panel/)
+  hooks/              custom hooks (useDebugSession, useDismissableTips)
+  store/              estado persistido en localStorage (Zustand)
+  services/           cliente de sesión (Worker/Local) y compartir/archivos
+  styles/             hojas de estilo modulares (tokens, base, terminal, panel, dialog, responsive)
+  types/              contrato entre la lógica y la interfaz (debug.ts)
+  utils/              utilidades puras (hex, announcement)
+  workers/            Web Worker del simulador (debug.worker.ts)
+  lib/                lógica pura del simulador 8086 (sin React), con sus tests
+                      cpu/ (state, memory, flags, opcodes, decoder, disassembler, assembler/, executor/)
+                      dos/ (console, clock, keyboard, keyboardInt, clockInt, dosServices)
+                      commands/ (parser, formatters, execution, memoryOps, manual, runner)
+                      session/ (view, session, host, mock)
   service-worker.js   plantilla del modo sin conexión (vite.config.ts la completa)
-docs/      especificación original y diseño de referencia
+docs/                 especificación original y diseño de referencia
 ```
 
-La interfaz y la lógica se comunican solo a través de `src/debug/types.ts`: la lógica produce un `DebugView` después de cada línea, y la interfaz lo dibuja.
+La interfaz y la lógica se comunican solo a través de `src/types/debug.ts`: la lógica produce un `DebugView` después de cada línea, y la interfaz lo dibuja.
 
 ## Licencia
 
