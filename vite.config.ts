@@ -57,7 +57,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       // mock.ts es una sesión falsa para trabajar en el diseño, no se usa en la aplicación
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/debug/mock.ts', 'src/env.d.ts'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/lib/session/mock.ts', 'src/env.d.ts'],
     },
   },
 })
