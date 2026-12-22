@@ -1,0 +1,135 @@
+/* Breakpoints mobile-first (md >= 768 px, lg >= 1024 px) y ajustes de pantalla táctil. */
+
+/* ============================== md >= 768 px ============================== */
+@media (min-width: 768px) {
+  .term__out { padding: 16px 16px 6px; font-size: 13px; line-height: 1.45; }
+  .term__input-row { padding: 0 16px 8px; }
+  .term__prompt, .term__input { font-size: 14px; }
+
+  /* Panel: franja de dos columnas, todo visible, sin pestañas */
+  .panel {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 20px;
+    padding: 12px 16px;
+  }
+  .panel__tabs { display: none; }
+  .panel__col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .sec--plain .sec__head { display: flex; }
+  .panel__col--b .sec { flex: 1 1 0; }
+
+  .reg { padding: 1px 5px; font-size: 12px; }
+  .flag { padding: 3px 0; }
+  .flag__code { font-size: 12px; line-height: 16px; }
+  .flag__label { font-size: 9px; }
+
+  .mem { flex: 1 1 0; line-height: 15px; }
+  .mem__row { flex: 1 1 0; grid-template-columns: 40px repeat(16, minmax(0, 1fr)); }
+  .mem__row:nth-child(n + 5) { display: grid; }
+
+  .stack__rows { font-size: 12px; line-height: 18px; }
+  .stack__row { grid-template-columns: 30px 44px 44px 1fr; }
+  .stack__note { font-size: 11px; }
+  .stack__range { padding-top: 6px; }
+
+  .info--float {
+    display: flex;
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    z-index: 1;
+    padding: 2px 2px 2px 12px;
+    border-radius: var(--radius-lg);
+    background: var(--cell);
+  }
+  .info--float .info__version { font-size: 12px; }
+  .info--float .info__repo { width: 36px; height: 36px; }
+
+  .tools { right: 16px; }
+
+  .hint { gap: 20px; font-size: 13px; }
+  .hint__title { font-size: 13px; }
+  .hint__lead { font-size: 14px; }
+  .hint__cmds { gap: 8px 32px; }
+  .hint__cmd .hint__key { width: 56px; }
+  .hint__foot { font-size: 12px; }
+}
+
+/* ============================== lg >= 1024 px ============================== */
+@media (min-width: 1024px) {
+  /* La terminal ocupa todo el viewport; el panel flota encima, a la derecha y a todo el alto */
+  .term__out {
+    padding: 16px 20px 6px;
+    /* reserva para que una línea larga no quede debajo del panel */
+    padding-right: calc(var(--panel-width) + var(--panel-inset) * 2);
+  }
+  .term__input-row { height: 36px; padding: 0 20px 10px; }
+  .term__prompt, .term__input { font-size: 13px; }
+
+  .panel {
+    position: absolute;
+    top: var(--panel-inset);
+    right: var(--panel-inset);
+    bottom: var(--panel-inset);
+    width: var(--panel-width);
+    /* .term (posicionada y posterior en el DOM) se pintaría encima y se quedaría con la rueda y la barra de scroll */
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    /* En pantallas bajas el contenido no entra: el panel hace scroll en vez de encimar secciones */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Una sola columna: registros, banderas, código, datos, pila */
+  .panel__col { display: contents; }
+  /* Las ventanas de memoria reparten el alto que sobra, pero nunca se achican por debajo de sus 8 filas */
+  .sec--mem { order: 3; flex: 1 0 auto; }
+  .sec--stack { order: 5; }
+  .panel__col--b .sec { flex: 1 0 auto; }
+
+  .regs { gap: 4px 6px; }
+  .reg { padding: 5px 6px; font-size: 13px; line-height: 20px; }
+  .flag { padding: 5px 0; }
+  .flag__code { font-size: 13px; line-height: 18px; }
+  .flag__label { font-size: 9.5px; line-height: 14px; }
+
+  .mem { font-size: 12px; }
+  .stack__rows { line-height: 20px; }
+
+  /* Justo a la izquierda del panel flotante, alineada con su borde superior */
+  .info--float { top: var(--panel-inset); right: calc(var(--panel-width) + var(--panel-inset) * 2); }
+
+  /* A la izquierda del panel flotante, como la versión */
+  .tools { right: calc(var(--panel-width) + var(--panel-inset) * 2); bottom: 50px; }
+}
+
+/* ============================== COMANDOS RÁPIDOS (pantalla táctil) ============================== */
+@media (pointer: coarse) {
+  .quick { flex-shrink: 0; display: flex; gap: 6px; padding: 0 12px 6px; }
+  .quick__cmd {
+    flex: 1 1 0;
+    height: 36px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--cell);
+    color: var(--cmd);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .quick__cmd:disabled { opacity: 0.4; }
+  .quick__cmd:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
+  /* Las herramientas suben lo que ocupa la fila de comandos rápidos (36 px + 6 px) */
+  .tools { bottom: 94px; }
+}
+@media (pointer: coarse) and (min-width: 768px) {
+  .quick { padding: 0 16px 6px; }
+}
+@media (pointer: coarse) and (min-width: 1024px) {
+  /* Alineada con la línea de comandos, sin pasar por debajo del panel flotante */
+  .quick { padding: 0 calc(var(--panel-width) + var(--panel-inset) * 2) 6px 20px; }
+  .tools { bottom: 92px; }
+}
