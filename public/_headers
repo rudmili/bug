@@ -1,14 +1,42 @@
-# CSP: solo recursos propios. El hash es el del <style> de 404.html: si se cambia ese estilo, hay que
-# recalcularlo. data: en fuentes e imágenes porque Vite incrusta los archivos de menos de 4 kB.
+# ---------------------------------------------------------------
+# Cabeceras globales
+# CSP: solo recursos propios. El hash es el del <style> de 404.html:
+# si se cambia ese estilo, hay que recalcularlo. data: en fuentes e
+# imágenes porque Vite incrusta los archivos de menos de 4 kB.
+# ---------------------------------------------------------------
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'sha256-DydP8qa/cr+LEZ08qHMC5x1U0/AfrkkbBwO3rET+KZw='; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-XSS-Protection: 0
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'sha256-DydP8qa/cr+LEZ08qHMC5x1U0/AfrkkbBwO3rET+KZw='; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
+# ---------------------------------------------------------------
+# HTML: nunca cachear en firme, siempre revalidar
+# El HTML es lo que referencia los assets con hash; si se cachea,
+# el usuario pide archivos que ya no existen tras un deploy.
+# ---------------------------------------------------------------
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# ---------------------------------------------------------------
+# Assets con hash en el nombre: cache inmutable de un año
+# ---------------------------------------------------------------
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# El navegador debe ver enseguida un service worker nuevo
+# ---------------------------------------------------------------
+# Service worker: el navegador debe ver la versión nueva de inmediato
+# ---------------------------------------------------------------
 /sw.js
   Cache-Control: no-cache
