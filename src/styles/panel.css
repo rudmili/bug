@@ -1,34 +1,41 @@
-/* Panel de estado: pestañas, registros, banderas, tooltips, ventanas de memoria y pila. */
+/* Panel de estado: rail CPU, pestañas móvil, dock navegable, registros, banderas, memoria y pila. */
 
 .panel {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 6px 12px 12px;
+  padding: 8px 12px 10px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
 }
 
-/* Pestañas: solo en móvil. La versión queda fuera del tablist, que solo admite pestañas */
-.panel__tabs { display: flex; gap: 4px; }
+/* Pestañas móvil (< 768 px) */
+.panel__tabs { display: flex; align-items: center; gap: 6px; }
 .panel__tablist { flex: 1 1 auto; display: flex; gap: 4px; min-width: 0; }
 .panel__tab {
   flex: 1 1 0;
-  height: 44px;
+  height: 36px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--muted);
+  color: var(--dim);
   font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
-.panel__tab[aria-selected='true'] { background: var(--tab-on); color: var(--text); }
+.panel__tab[aria-selected='true'] { background: var(--hover); color: var(--text); }
 .panel__tab:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
 
-/* En móvil las columnas no existen: sus hijos pasan a ser hijos del panel */
-.panel__col { display: contents; }
+/* En móvil los contenedores de escritorio se aplanan */
+.panel__rail,
+.panel__rail-top,
+.panel__dock,
+.dock__body { display: contents; }
+.rail__brand,
+.dock__bar { display: none; }
+.panel__rail-foot { display: flex; justify-content: flex-end; }
 
 /* En móvil solo se ve la sección de la pestaña activa */
 @media (max-width: 767.98px) {
@@ -38,38 +45,52 @@
 }
 
 /* ---------- Sección genérica ---------- */
-.sec { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sec { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sec__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .sec__title {
   margin: 0;
   font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--dim);
 }
-.sec__meta { font-size: 11px; color: var(--muted); }
-.sec__meta-value { font-family: var(--font-mono); }
+.sec__meta { font-size: 11px; color: var(--dim); }
+.sec__meta-value { font-family: var(--font-mono); color: var(--muted); }
 .sec__meta-value--hot { color: var(--hot-text); }
-/* En móvil la pestaña ya nombra estas secciones */
 .sec--plain .sec__head { display: none; }
 
-/* ---------- Registros ---------- */
-.regs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 6px; }
+/* ---------- Registros agrupados ---------- */
+.reg-groups { display: flex; flex-direction: column; gap: 8px; }
+.reg-group { display: flex; flex-direction: column; gap: 4px; }
+.reg-group__title { display: none; }
+.regs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px 6px;
+}
 .reg {
   display: flex;
   justify-content: space-between;
-  padding: 3px 5px;
+  align-items: center;
+  padding: 3px 6px;
   border-radius: var(--radius-sm);
-  /* Mismo fondo que las celdas de banderas: separa cada registro sin usar bordes */
-  background: var(--cell);
+  background: transparent;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   line-height: 18px;
   color: var(--text);
 }
-.reg__name { opacity: 0.7; }
+.reg:hover { background: var(--hover); }
+.reg__name { color: var(--dim); }
+.reg-group--segment .reg { color: var(--muted); }
+.reg-group--segment .reg__name { color: var(--zero); }
+.reg--ip { background: var(--ptr-bg); color: var(--text); }
+.reg--ip .reg__name { color: var(--ptr-text); }
 .reg--hot { background: var(--hot-bg); color: var(--hot-text); }
+.reg--hot .reg__name { color: var(--hot-text); opacity: 0.78; }
+.reg--hot .reg__value { font-weight: 700; }
 
 /* ---------- Banderas ---------- */
 .flags { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
@@ -79,14 +100,17 @@
   align-items: center;
   padding: 4px 0;
   border-radius: var(--radius-sm);
-  background: var(--cell);
-  color: var(--text);
+  background: transparent;
+  color: var(--muted);
 }
-.flag__code { font-family: var(--font-mono); font-size: 13px; font-weight: 700; line-height: 17px; }
-.flag__label { font-size: 9.5px; line-height: 13px; opacity: 0.8; }
+.flag:hover { background: var(--hover); color: var(--text); }
+.flag__code { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; line-height: 16px; }
+.flag__label { font-size: 9.5px; line-height: 13px; color: var(--dim); }
 .flag--hot { background: var(--hot-bg); color: var(--hot-text); }
+.flag--hot .flag__code { font-weight: 700; }
+.flag--hot .flag__label { color: var(--hot-text); opacity: 0.8; }
 
-/* ---------- Popup de registros y banderas: con el cursor encima o con foco (teclado o toque) ---------- */
+/* ---------- Popup de registros y banderas ---------- */
 .reg, .flag { position: relative; cursor: help; }
 .reg:focus-visible,
 .flag:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
@@ -94,40 +118,38 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
-  z-index: 3;
-  width: 210px;
+  z-index: 5;
+  width: 214px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 7px 9px;
+  gap: 3px;
+  padding: 8px 10px;
   border-radius: var(--radius-md);
   background: var(--tab-on);
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.45;
   text-align: left;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.55);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
   transform: translateX(-50%);
 }
-/* Los de los extremos se alinean al borde para no salirse del panel */
 .reg:nth-child(4n + 1) .tip,
 .flag:nth-child(-n + 2) .tip { left: 0; transform: none; }
 .reg:nth-child(4n) .tip,
 .flag:nth-last-child(-n + 2) .tip { left: auto; right: 0; transform: none; }
 .reg:hover .tip, .reg:focus .tip,
 .flag:hover .tip, .flag:focus .tip { opacity: 1; visibility: visible; }
-/* Escape lo oculta hasta que el cursor y el foco se van (useDismissableTips) */
 .reg[data-tip-hidden] .tip,
 .flag[data-tip-hidden] .tip { opacity: 0; visibility: hidden; }
 .tip__title { color: var(--text); font-size: 12px; }
 .tip__title b { color: var(--cmd); font-weight: 600; }
 .tip__code { font-family: var(--font-mono); color: var(--muted); }
 
-/* Registros: parte alta y baja, resaltada la que tiene datos */
 .tip__bytes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 4px 0 2px; }
 .tip__byte {
   display: flex;
@@ -148,27 +170,35 @@
 }
 
 /* ---------- Ventana de memoria ---------- */
+.mem__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
 .mem {
   display: flex;
   flex-direction: column;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
-  line-height: 17px;
+  line-height: 18px;
 }
 .mem__row {
   display: grid;
-  grid-template-columns: 38px repeat(16, minmax(0, 1fr));
+  grid-template-columns: 40px repeat(16, minmax(0, 1fr));
   align-items: center;
 }
 /* En móvil se muestran 4 filas (64 bytes); desde md, las 8 */
 .mem__row:nth-child(n + 5) { display: none; }
-.mem__addr { color: var(--muted); }
-.byte { text-align: center; color: var(--dim); }
+.mem__addr { color: var(--dim); }
+.byte { text-align: center; color: var(--zero); }
 .byte--set { color: var(--text); }
-.byte--ip { box-shadow: inset 0 -2px 0 var(--cmd); }
-.byte--hot { background: var(--hot-bg); color: var(--hot-text); border-radius: var(--radius-sm); }
+.byte--ip { color: var(--text); box-shadow: inset 0 -2px 0 var(--cmd); }
+.byte--hot { background: var(--hot-bg); color: var(--hot-text); border-radius: var(--radius-sm); font-weight: 600; }
 
-/* ---------- Navegación de las ventanas de memoria: páginas, ir a una dirección y volver a seguir ---------- */
+/* ---------- Navegación de las ventanas de memoria ---------- */
 .memnav { display: flex; align-items: center; gap: 4px; }
 .memnav__btn,
 .memnav__follow {
@@ -178,73 +208,84 @@
   justify-content: center;
   height: 24px;
   min-width: 24px;
-  padding: 0 6px;
+  padding: 0 7px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--cell);
+  background: transparent;
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
-.memnav__follow { color: var(--cmd); }
-.memnav__btn:hover,
-.memnav__follow:hover { background: var(--tab-on); color: var(--text); }
-.memnav__go { flex: 0 1 120px; min-width: 0; margin: 0; }
+.memnav__follow { background: var(--ptr-bg); color: var(--cmd); }
+.memnav__btn:hover { background: var(--hover); color: var(--text); }
+.memnav__follow:hover { background: rgb(147 197 253 / 0.18); color: var(--ptr-text); }
+.memnav__go { flex: 0 1 104px; min-width: 72px; margin: 0; }
 .memnav__input {
   width: 100%;
   height: 24px;
-  padding: 0 6px;
+  padding: 0 8px;
   border: 0;
   border-radius: var(--radius-sm);
   outline: 0;
   background: var(--cell);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
 }
 .memnav__input::placeholder { color: var(--dim); }
 .memnav__input[aria-invalid='true'] { background: var(--hot-bg); color: var(--hot-text); }
 .memnav__btn:focus-visible,
 .memnav__follow:focus-visible,
 .memnav__input:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
-/* 16 px evita el zoom automático de iOS al enfocar el campo */
 @media (max-width: 767.98px) {
   .memnav__input { font-size: 16px; }
 }
 
 /* ---------- Pila ---------- */
+.stack__layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .stack__rows {
   display: flex;
   flex-direction: column;
   gap: 2px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
   line-height: 22px;
 }
 .stack__row {
   display: grid;
-  grid-template-columns: 34px 48px 48px 1fr;
+  grid-template-columns: 34px 52px 52px 1fr;
   align-items: center;
+  padding: 1px 8px;
   color: var(--dim);
 }
-.stack__tag { text-align: center; font-size: 11px; font-weight: 700; }
+.stack__tag { font-size: 11px; font-weight: 700; }
 .stack__note { font-family: var(--font-ui); font-size: 12px; }
 .stack__row--sp { border-radius: var(--radius-sm); background: var(--ptr-bg); color: var(--ptr-text); }
-.stack__row--sp .stack__value { color: var(--text); }
+.stack__row--sp .stack__value { color: var(--text); font-weight: 700; }
 
-.stack__range { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; }
-.stack__bar { position: relative; height: 6px; border-radius: 3px; background: var(--cell); }
-/* --pos va de 0 (SP en el inicio) a 1 (SP en el límite). Lo fija StackView. */
+.stack__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stack__stat { display: none; }
+.stack__range { display: flex; flex-direction: column; gap: 6px; }
+.stack__bar { position: relative; height: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.07); }
 .stack__mark {
   position: absolute;
   top: -3px;
-  left: calc(var(--pos, 0) * (100% - 3px));
-  width: 3px;
+  left: calc(var(--pos, 0) * (100% - 4px));
+  width: 4px;
   height: 12px;
-  border-radius: 1px;
+  border-radius: 999px;
   background: var(--cmd);
 }
-.stack__legend { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
-.stack__legend b { font-family: var(--font-mono); font-weight: 400; color: var(--text); }
+.stack__legend { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--dim); }
+.stack__legend b { font-family: var(--font-mono); font-weight: 400; color: var(--muted); }

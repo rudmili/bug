@@ -1,45 +1,44 @@
 /* Versión, enlace al repositorio y diálogo modal de confirmación. */
 
-.info { display: flex; align-items: center; gap: 2px; }
-.info a { color: var(--text); text-decoration: none; }
-.info a:hover { color: var(--cmd); }
-.info a:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; border-radius: var(--radius-md); }
+.info { display: flex; align-items: center; gap: 4px; }
+.info a { color: var(--dim); text-decoration: none; }
+.info a:hover { color: var(--text); }
+.info a:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; border-radius: var(--radius-sm); }
 .info__version { font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
-.info__commit { color: var(--muted); }
+.info__commit { color: var(--zero); }
 .info__repo {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
 }
 
-/* Móvil: al final de la fila de pestañas (que desaparece desde md) */
 .info--tabs { flex-shrink: 0; padding-left: 4px; }
+.info--rail { display: flex; }
 
-/* Tableta y escritorio: flota arriba a la derecha de la terminal */
-.info--float { display: none; }
-
-/* Confirmaciones (Reiniciar, abrir un programa): <dialog> modal sobre un fondo oscurecido */
+/* Confirmaciones (Reiniciar, abrir un programa): <dialog> modal oscuro y sobrio */
 .confirm {
-  width: min(360px, calc(100vw - 32px));
-  padding: 16px;
+  width: min(380px, calc(100vw - 32px));
+  padding: 20px;
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--panel);
   color: var(--text);
   font-family: var(--font-ui);
   white-space: normal;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.72);
 }
 .confirm:modal { overscroll-behavior: contain; }
 .confirm::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(5 5 7 / 0.72);
+  backdrop-filter: blur(2px);
 }
-.confirm__title { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
-.confirm__text { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.confirm__title { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--text); }
+.confirm__text { margin: 0 0 20px; font-size: 13px; line-height: 1.55; color: var(--muted); }
 .confirm__actions { display: flex; justify-content: flex-end; gap: 8px; }
 .confirm__button {
   height: 36px;
@@ -50,9 +49,10 @@
   color: var(--text);
   font-family: var(--font-ui);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 .confirm__button:hover { background: var(--tab-on); }
 .confirm__button:focus-visible { outline: 2px solid var(--cmd); outline-offset: 2px; }
 .confirm__button--danger { background: var(--hot-bg); color: var(--hot-text); }
+.confirm__button--danger:hover { background: rgb(252 211 77 / 0.18); }

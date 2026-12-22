@@ -1,51 +1,167 @@
 /* Breakpoints mobile-first (md >= 768 px, lg >= 1024 px) y ajustes de pantalla táctil. */
 
-/* ============================== md >= 768 px ============================== */
+/* ============================== md >= 768 px (Tableta) ============================== */
 @media (min-width: 768px) {
-  .term__out { padding: 16px 16px 6px; font-size: 13px; line-height: 1.45; }
-  .term__input-row { padding: 0 16px 8px; }
+  .term__out { padding: 16px 20px 8px; font-size: 13px; line-height: 1.55; }
+  .term__input-row { padding: 0 20px; }
   .term__prompt, .term__input { font-size: 14px; }
 
-  /* Panel: franja de dos columnas, todo visible, sin pestañas */
   .panel {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 16px;
     padding: 12px 16px;
   }
   .panel__tabs { display: none; }
-  .panel__col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .sec--plain .sec__head { display: flex; }
-  .panel__col--b .sec { flex: 1 1 0; }
-
-  .reg { padding: 1px 5px; font-size: 12px; }
-  .flag { padding: 3px 0; }
-  .flag__code { font-size: 12px; line-height: 16px; }
-  .flag__label { font-size: 9px; }
-
-  .mem { flex: 1 1 0; line-height: 15px; }
-  .mem__row { flex: 1 1 0; grid-template-columns: 40px repeat(16, minmax(0, 1fr)); }
-  .mem__row:nth-child(n + 5) { display: grid; }
-
-  .stack__rows { font-size: 12px; line-height: 18px; }
-  .stack__row { grid-template-columns: 30px 44px 44px 1fr; }
-  .stack__note { font-size: 11px; }
-  .stack__range { padding-top: 6px; }
-
-  .info--float {
+  .panel__rail {
     display: flex;
-    position: absolute;
-    top: 12px;
-    right: 16px;
-    z-index: 1;
-    padding: 2px 2px 2px 12px;
-    border-radius: var(--radius-lg);
-    background: var(--cell);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
   }
-  .info--float .info__version { font-size: 12px; }
-  .info--float .info__repo { width: 36px; height: 36px; }
+  .panel__rail-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rail__brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+  }
+  .rail__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--text);
+  }
+  .rail__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--cmd);
+  }
+  .panel__rail-foot { justify-content: flex-start; }
+  .tools__grid { justify-content: flex-start; flex-wrap: wrap; }
 
-  .tools { right: 16px; }
+  .panel__dock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .dock__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dock__tabs {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .dock__tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 2px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--dim);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .dock__tab:hover { color: var(--text); }
+  .dock__tab[aria-pressed='true'] { color: var(--text); }
+  .dock__tab[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--cmd);
+  }
+  .dock__tab:focus-visible { outline: 2px solid var(--cmd); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .dock__badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .dock__badge--accent { color: var(--cmd); }
+  .dock__badge--hot { color: var(--hot-text); }
+  .dock__toggle {
+    height: 26px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--dim);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .dock__toggle:hover { background: var(--hover); color: var(--text); }
+  .dock__toggle:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
+
+  .dock__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  /* Solo se muestra la sección activa del dock (Código, Datos o Pila) */
+  .panel[data-dock-view='code'] #sec-data,
+  .panel[data-dock-view='code'] #sec-stack,
+  .panel[data-dock-view='data'] #sec-code,
+  .panel[data-dock-view='data'] #sec-stack,
+  .panel[data-dock-view='stack'] #sec-code,
+  .panel[data-dock-view='stack'] #sec-data { display: none; }
+  .panel[data-dock-collapsed='true'] .dock__body { display: none; }
+
+  /* En dock, el título ya está en la pestaña; el subtítulo y controles de navegación van en línea */
+  .sec--mem .sec__title,
+  .stack__head { display: none; }
+
+  .reg-group__title { display: block; }
+  .regs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+  .reg--ip { grid-column: 1 / -1; margin-top: 2px; }
+  .reg { padding: 3px 8px; font-size: 12.5px; }
+  .reg-group--segment .reg { padding: 2px 8px; font-size: 12px; }
+
+  /* En 2 columnas los tooltips de registros se alinean a izquierda o derecha del rail */
+  .reg:nth-child(odd) .tip { left: 0; right: auto; transform: none; }
+  .reg:nth-child(even) .tip { left: auto; right: 0; transform: none; }
+  .reg--ip .tip { left: 0; right: auto; transform: none; }
+
+  .sec--plain .sec__head { display: flex; }
+  .flags { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .flag { padding: 4px 2px; }
+  .flag__code { font-size: 12px; line-height: 15px; }
+  .flag__label { font-size: 9.5px; }
+  /* Tooltips de banderas abren hacia arriba para no cortarse abajo del rail */
+  .flag .tip { top: auto; bottom: calc(100% + 6px); }
+  .flag:nth-child(4n + 1) .tip,
+  .flag:nth-child(4n + 2) .tip { left: 0; right: auto; transform: none; }
+  .flag:nth-child(4n + 3) .tip,
+  .flag:nth-child(4n) .tip { left: auto; right: 0; transform: none; }
+
+  .mem { font-size: 12px; line-height: 19px; }
+  .mem__row { grid-template-columns: 46px repeat(16, minmax(0, 1fr)); }
+  .mem__row:nth-child(n + 5) { display: grid; }
 
   .hint { gap: 20px; font-size: 13px; }
   .hint__title { font-size: 13px; }
@@ -55,60 +171,116 @@
   .hint__foot { font-size: 12px; }
 }
 
-/* ============================== lg >= 1024 px ============================== */
+/* ============================== lg >= 1024 px (Notebook y Escritorio · Opción 3) ============================== */
 @media (min-width: 1024px) {
-  /* La terminal ocupa todo el viewport; el panel flota encima, a la derecha y a todo el alto */
-  .term__out {
-    padding: 16px 20px 6px;
-    /* reserva para que una línea larga no quede debajo del panel */
-    padding-right: calc(var(--panel-width) + var(--panel-inset) * 2);
+  .app {
+    display: grid;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--surface-gap);
+    padding: var(--surface-gap);
   }
-  .term__input-row { height: 36px; padding: 0 20px 10px; }
-  .term__prompt, .term__input { font-size: 13px; }
 
+  /* .panel se aplana en el grid: rail ocupa columna 1, dock ocupa columna 2 fila 2 */
   .panel {
-    position: absolute;
-    top: var(--panel-inset);
-    right: var(--panel-inset);
-    bottom: var(--panel-inset);
-    width: var(--panel-width);
-    /* .term (posicionada y posterior en el DOM) se pintaría encima y se quedaría con la rueda y la barra de scroll */
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 12px;
+    display: contents;
+    padding: 0;
+    background: transparent;
+  }
+
+  .panel__rail {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    padding: 16px;
     border-radius: var(--radius-lg);
-    /* En pantallas bajas el contenido no entra: el panel hace scroll en vez de encimar secciones */
+    background: var(--panel);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  /* Una sola columna: registros, banderas, código, datos, pila */
-  .panel__col { display: contents; }
-  /* Las ventanas de memoria reparten el alto que sobra, pero nunca se achican por debajo de sus 8 filas */
-  .sec--mem { order: 3; flex: 1 0 auto; }
-  .sec--stack { order: 5; }
-  .panel__col--b .sec { flex: 1 0 auto; }
+  .panel__rail-top { gap: 14px; }
+  .reg-groups { gap: 12px; }
+  .reg { padding: 4px 8px; font-size: 13px; }
 
-  .regs { gap: 4px 6px; }
-  .reg { padding: 5px 6px; font-size: 13px; line-height: 20px; }
-  .flag { padding: 5px 0; }
-  .flag__code { font-size: 13px; line-height: 18px; }
-  .flag__label { font-size: 9.5px; line-height: 14px; }
+  /* Herramientas en grilla 2x2 sobria al pie del rail */
+  .panel__rail-foot { padding-top: 8px; }
+  .tools { width: 100%; }
+  .tools__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tool { justify-content: flex-start; padding: 0 8px; height: 30px; font-size: 11.5px; }
 
-  .mem { font-size: 12px; }
-  .stack__rows { line-height: 20px; }
+  /* Terminal en columna 2, fila 1 */
+  .term {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .term__out { padding: 18px 24px 10px; font-size: 13.5px; line-height: 1.6; }
+  .term__input-row { height: 42px; padding: 0 24px; }
+  .term__prompt { font-size: 15px; }
+  .term__input { font-size: 13.5px; }
 
-  /* Justo a la izquierda del panel flotante, alineada con su borde superior */
-  .info--float { top: var(--panel-inset); right: calc(var(--panel-width) + var(--panel-inset) * 2); }
+  /* Dock inferior navegable en columna 2, fila 2 */
+  .panel__dock {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 0;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .dock__bar { padding: 6px 24px 0; }
 
-  /* A la izquierda del panel flotante, como la versión */
-  .tools { right: calc(var(--panel-width) + var(--panel-inset) * 2); bottom: 50px; }
+  /* Altura fija: 0 px de salto al cambiar entre Código, Datos y Pila */
+  .dock__body {
+    height: var(--dock-body-height);
+    padding: 8px 24px 12px;
+  }
+
+  .mem__bar { margin-bottom: 4px; }
+  .mem { font-size: 12.5px; line-height: 19px; }
+  .mem__row { grid-template-columns: 50px repeat(16, minmax(0, 1fr)); }
+
+  /* Pila en 2 columnas horizontales dentro de la misma altura fija */
+  .stack__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(220px, 1fr);
+    gap: 24px;
+    align-items: center;
+    height: 100%;
+  }
+  .stack__rows { gap: 3px; font-size: 12.5px; line-height: 22px; }
+  .stack__summary {
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--cell);
+    gap: 10px;
+  }
+  .stack__stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .stack__stat-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .stack__stat-value {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .stack__legend-bytes { display: none; }
 }
 
 /* ============================== COMANDOS RÁPIDOS (pantalla táctil) ============================== */
 @media (pointer: coarse) {
-  .quick { flex-shrink: 0; display: flex; gap: 6px; padding: 0 12px 6px; }
+  .quick { flex-shrink: 0; display: flex; gap: 6px; padding: 0 12px 8px; }
   .quick__cmd {
     flex: 1 1 0;
     height: 36px;
@@ -120,16 +292,12 @@
     font-size: 15px;
     font-weight: 700;
   }
-  .quick__cmd:disabled { opacity: 0.4; }
+  .quick__cmd:disabled { opacity: 0.35; }
   .quick__cmd:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
-  /* Las herramientas suben lo que ocupa la fila de comandos rápidos (36 px + 6 px) */
-  .tools { bottom: 94px; }
 }
 @media (pointer: coarse) and (min-width: 768px) {
-  .quick { padding: 0 16px 6px; }
+  .quick { padding: 0 20px 8px; }
 }
 @media (pointer: coarse) and (min-width: 1024px) {
-  /* Alineada con la línea de comandos, sin pasar por debajo del panel flotante */
-  .quick { padding: 0 calc(var(--panel-width) + var(--panel-inset) * 2) 6px 20px; }
-  .tools { bottom: 92px; }
+  .quick { padding: 0 24px 8px; }
 }

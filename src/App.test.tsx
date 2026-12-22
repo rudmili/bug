@@ -160,6 +160,37 @@ describe('App', () => {
     expect(tabs[2].getAttribute('aria-selected')).toBe('true');
   });
 
+  it('el dock inferior alterna entre Código, Datos y Pila y permite plegarse', async () => {
+    const { user } = await setup();
+    const panel = screen.getByLabelText('Estado de la máquina');
+    const group = within(screen.getByRole('group', { name: 'Vista de memoria y pila' }));
+    const codeBtn = group.getByRole('button', { name: /Memoria · Código/ });
+    const dataBtn = group.getByRole('button', { name: /Memoria · Datos/ });
+    const stackBtn = group.getByRole('button', { name: /Pila/ });
+    const toggle = screen.getByRole('button', { name: 'Plegar' });
+
+    expect(panel.dataset.dockView).toBe('code');
+    expect(codeBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    await user.click(dataBtn);
+    expect(panel.dataset.dockView).toBe('data');
+    expect(dataBtn.getAttribute('aria-pressed')).toBe('true');
+
+    await user.click(stackBtn);
+    expect(panel.dataset.dockView).toBe('stack');
+    expect(stackBtn.getAttribute('aria-pressed')).toBe('true');
+
+    await user.click(toggle);
+    expect(panel.dataset.dockCollapsed).toBe('true');
+    expect(screen.getByRole('button', { name: 'Mostrar' }).getAttribute('aria-expanded')).toBe('false');
+
+    // Al elegir una vista con el dock plegado, se despliega automáticamente
+    await user.click(codeBtn);
+    expect(panel.dataset.dockCollapsed).toBeUndefined();
+    expect(panel.dataset.dockView).toBe('code');
+  });
+
   it('Escape oculta el popup del registro con foco hasta que el foco se va', async () => {
     const { user } = await setup();
     const ax = screen.getByText('AX', { selector: '.reg__name' }).parentElement!;

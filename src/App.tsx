@@ -4,7 +4,6 @@ import './styles/terminal.css';
 import './styles/panel.css';
 import './styles/dialog.css';
 import './styles/responsive.css';
-import { AppInfo } from './components/common/AppInfo';
 import { ConfirmDialog } from './components/common/ConfirmDialog';
 import { StatePanel } from './components/state-panel/StatePanel';
 import { Terminal } from './components/terminal/Terminal';
@@ -46,26 +45,29 @@ export function App({ client, shared = null }: AppProps) {
 
   if (failure) throw failure;
 
-  // El primer arranque tarda lo que el worker en cargar: la página queda con el fondo de la terminal
+  // El primer arranque tarda lo que el worker en cargar: la página queda con el fondo oscuro
   if (!view) return <div className="app" aria-busy="true" />;
 
   return (
     <div className="app">
-      {/* Título de la página para lectores de pantalla y buscadores; la terminal ya lo deja claro a la vista */}
+      {/* Título de la página para lectores de pantalla y buscadores */}
       <h1 className="sr-only">Simulador DEBUG 8086</h1>
-      <StatePanel view={view} onMoveWindow={moveWindow} />
-      <Terminal lines={view.lines} prompt={view.prompt} history={history} busy={busy} waiting={view.waiting} onSubmit={submit}>
-        <AppInfo className="info--float" />
-        <Tools
-          hasProgram={hasProgram}
-          canReset={canReset}
-          status={status}
-          onShare={share}
-          onSave={save}
-          onOpen={open}
-          onReset={requestReset}
-        />
-      </Terminal>
+      <StatePanel
+        view={view}
+        onMoveWindow={moveWindow}
+        tools={
+          <Tools
+            hasProgram={hasProgram}
+            canReset={canReset}
+            status={status}
+            onShare={share}
+            onSave={save}
+            onOpen={open}
+            onReset={requestReset}
+          />
+        }
+      />
+      <Terminal lines={view.lines} prompt={view.prompt} history={history} busy={busy} waiting={view.waiting} onSubmit={submit} />
       <ConfirmDialog open={dialogOpen} onClose={confirm} {...dialog} />
     </div>
   );

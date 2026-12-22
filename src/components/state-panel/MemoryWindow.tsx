@@ -48,57 +48,59 @@ export function MemoryWindow({ id, window: win, onMove }: MemoryWindowProps) {
 
   return (
     <section id={id} className="sec sec--mem" data-tab="mem" aria-label={win.title} onKeyDown={handleKeyDown}>
-      <header className="sec__head">
-        <h2 className="sec__title">{win.title}</h2>
-        <span className="sec__meta">
-          {win.caption} ·{' '}
-          <span className={win.captionHot ? 'sec__meta-value sec__meta-value--hot' : 'sec__meta-value'}>
-            {win.captionValue}
+      <div className="mem__bar">
+        <header className="sec__head">
+          <h2 className="sec__title">{win.title}</h2>
+          <span className="sec__meta">
+            {win.caption} ·{' '}
+            <span className={win.captionHot ? 'sec__meta-value sec__meta-value--hot' : 'sec__meta-value'}>
+              {win.captionValue}
+            </span>
           </span>
-        </span>
-      </header>
-      <div className="memnav">
-        <button type="button" className="memnav__btn" aria-label={`Página anterior, ${win.title}`} title="Página anterior (RePág)" onClick={() => page(-1)}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
-        <button type="button" className="memnav__btn" aria-label={`Página siguiente, ${win.title}`} title="Página siguiente (AvPág)" onClick={() => page(1)}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 18l6-6-6-6" />
-          </svg>
-        </button>
-        <form className="memnav__go" onSubmit={go}>
-          <input
-            id={`${id}-goto`}
-            name="address"
-            className="memnav__input"
-            type="text"
-            value={address}
-            onChange={(e) => {
-              setAddress(e.target.value);
-              setInvalid(false);
-            }}
-            placeholder="ir a…"
-            aria-label={`Ir a una dirección, ${win.title}`}
-            aria-invalid={invalid}
-            aria-describedby={invalid ? errorId : undefined}
-            title={invalid ? 'Dirección no válida' : 'Dirección en hexadecimal, por ejemplo 200'}
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-          />
-        </form>
-        {/* Movida a mano, la ventana queda fija: este botón la devuelve al modo automático */}
-        {win.pinned ? (
-          <button type="button" className="memnav__follow" onClick={() => void onMove({ follow: true })}>
-            Seguir
+        </header>
+        <div className="memnav">
+          <button type="button" className="memnav__btn" aria-label={`Página anterior, ${win.title}`} title="Página anterior (RePág)" onClick={() => page(-1)}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
           </button>
-        ) : null}
-        <span id={errorId} className="sr-only" role="status">
-          {invalid ? 'Dirección no válida' : ''}
-        </span>
+          <button type="button" className="memnav__btn" aria-label={`Página siguiente, ${win.title}`} title="Página siguiente (AvPág)" onClick={() => page(1)}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <form className="memnav__go" onSubmit={go}>
+            <input
+              id={`${id}-goto`}
+              name="address"
+              className="memnav__input"
+              type="text"
+              value={address}
+              onChange={(e) => {
+                setAddress(e.target.value);
+                setInvalid(false);
+              }}
+              placeholder="ir a…"
+              aria-label={`Ir a una dirección, ${win.title}`}
+              aria-invalid={invalid}
+              aria-describedby={invalid ? errorId : undefined}
+              title={invalid ? 'Dirección no válida' : 'Dirección en hexadecimal, por ejemplo 200'}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+          </form>
+          {/* Movida a mano, la ventana queda fija: este botón la devuelve al modo automático */}
+          {win.pinned ? (
+            <button type="button" className="memnav__follow" onClick={() => void onMove({ follow: true })}>
+              Seguir
+            </button>
+          ) : null}
+          <span id={errorId} className="sr-only" role="status">
+            {invalid ? 'Dirección no válida' : ''}
+          </span>
+        </div>
       </div>
       <div className="mem">
         {win.rows.map((row) => (

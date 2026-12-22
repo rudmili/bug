@@ -1,11 +1,15 @@
-/* Terminal, línea de entrada, herramientas flotantes, comandos rápidos y guía vacía. */
+/* Terminal, línea de entrada, acciones globales, comandos rápidos y guía inicial. */
 
 .term {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg);
 }
 
 .term__out {
@@ -15,36 +19,32 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: 12px 12px 4px;
+  padding: 14px 14px 8px;
   font-family: var(--font-mono);
-  /* Las 77 columnas de una línea de `d` entran sin scroll horizontal: ancho menos el padding,
-     entre 78 columnas (una de margen), entre 0.6 (avance de JetBrains Mono). Unos 7.8 px en 390 px, como máximo 9.5 px */
-  font-size: min(9.5px, calc((100vw - 24px) / 78 / 0.6));
-  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  /* Las 77 columnas de `d` entran sin scroll horizontal en móvil */
+  font-size: min(10px, calc((100vw - 44px) / 78 / 0.6));
+  line-height: 1.58;
   white-space: pre;
 }
 .term__out:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
-/* El historial se apoya abajo, como en una terminal real */
 .term__out > :first-child { margin-top: auto; }
-/* Hueco bajo la última línea para que los botones no la tapen (las líneas de `d` ocupan todo el ancho en móvil) */
-.term__out::after { content: ''; flex-shrink: 0; height: 44px; }
 
-/* Las líneas fuera de la vista no se dibujan: con 2000 en la terminal, el scroll y cada comando cuestan menos.
-   Cada línea mide exactamente una línea de texto (white-space: pre), así que la altura reservada es exacta */
 @supports (contain-intrinsic-block-size: 1lh) {
   .term__line { content-visibility: auto; contain-intrinsic-block-size: auto 1lh; }
 }
 .term__line--command { color: var(--cmd); }
-.term__line--error { color: var(--text); }
+.term__line--error { color: var(--hot-text); }
 
 .term__input-row {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   height: 44px;
   margin: 0;
-  padding: 0 12px 8px;
+  padding: 0 14px;
+  background: var(--prompt-bg);
 }
 .term__prompt {
   font-family: var(--font-mono);
@@ -64,46 +64,53 @@
   color: var(--text);
   caret-color: var(--cmd);
   font-family: var(--font-mono);
-  font-size: 16px;             /* 16 px evita el zoom automático de iOS al enfocar */
+  font-size: 16px; /* 16 px evita el zoom automático de iOS al enfocar */
 }
 .term__input::placeholder { color: var(--dim); }
-/* Aviso de comando largo (un `g` de muchas instrucciones): aparece recién a los 250 ms */
 .term__busy { display: none; flex-shrink: 0; font-family: var(--font-ui); font-size: 12px; color: var(--dim); }
 .term[aria-busy='true'] .term__busy { display: block; opacity: 0; animation: term-busy 0s 250ms forwards; }
 @keyframes term-busy { to { opacity: 1; } }
 
-/* ---------- Herramientas: Compartir, Guardar, Abrir y Reiniciar ---------- */
+/* ---------- Herramientas: Compartir, Guardar, Abrir y Reiniciar (ghost minimalista) ---------- */
 .tools {
-  position: absolute;
-  right: 12px;
-  bottom: 52px;
-  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tools__grid {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 4px;
 }
 .tool {
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  min-width: 36px;
   justify-content: center;
-  padding: 0 10px;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
   border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--cell);
+  border-radius: var(--radius-md);
+  background: transparent;
   color: var(--muted);
   font-family: var(--font-ui);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
-.tool:hover:not(:disabled) { background: var(--tab-on); color: var(--text); }
+.tool:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.tool--danger:hover:not(:disabled) { color: var(--hot-text); }
 .tool:focus-visible { outline: 2px solid var(--cmd); outline-offset: -2px; }
-.tool:disabled { opacity: 0.4; cursor: default; }
-/* "Enlace copiado": a la izquierda de los botones */
-.tools__status { margin: 0 6px 0 0; font-family: var(--font-ui); font-size: 12px; color: var(--cmd); white-space: nowrap; }
+.tool:disabled { opacity: 0.35; cursor: default; }
+.tools__status {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  color: var(--cmd);
+  white-space: nowrap;
+}
 .tools__status:empty { display: none; }
 .tools__file { display: none; }
 
@@ -128,7 +135,6 @@
 .quick { display: none; }
 
 /* ---------- Guía con la terminal vacía ---------- */
-/* margin: auto la centra dentro de .term__out (anula el margin-top: auto del primer hijo) */
 .term__out > .hint { margin: auto; }
 .hint {
   width: min(520px, 100%);
@@ -138,17 +144,23 @@
   gap: 16px;
   white-space: normal;
   font-family: var(--font-ui);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.55;
   color: var(--muted);
   user-select: none;
 }
 .hint p, .hint dl, .hint dd { margin: 0; }
 .hint__head { display: flex; flex-direction: column; gap: 4px; }
-.hint__title { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+.hint__title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text);
+}
 .hint__lead { font-size: 13px; color: var(--dim); }
 .hint__cmds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; }
 .hint__cmd { display: flex; gap: 12px; min-width: 0; }
-.hint__key { flex-shrink: 0; font-family: var(--font-mono); color: var(--cmd); opacity: 0.75; }
-.hint__cmd .hint__key { width: 40px; }   /* entran "man" y "clear" */
+.hint__key { flex-shrink: 0; font-family: var(--font-mono); color: var(--cmd); }
+.hint__cmd .hint__key { width: 42px; }
 .hint__foot { color: var(--dim); }

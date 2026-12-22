@@ -1,47 +1,51 @@
-/* Simulador DEBUG 8086 · tokens de diseño (solo modo oscuro) */
+/* Simulador DEBUG 8086 · tokens de diseño (shadcn Zinc profundo + azul pastel, sin bordes visibles) */
 
 :root {
   color-scheme: dark;
 
-  /* Superficies, de más oscura a más clara. No se usan bordes: las zonas se separan por tono. */
-  --bg: #050607;          /* fondo de la terminal y de la página */
-  --panel: #0b0d10;       /* fondo del panel de estado */
-  --cell: #111417;        /* celdas de banderas, pista de la barra de pila */
-  --tab-on: #1c2228;      /* pestaña activa (móvil) */
+  /* Superficies oscuras separadas por gap y tono, sin líneas de borde visibles */
+  --bg-canvas: #050507;               /* lienzo entre superficies */
+  --bg: #09090b;                      /* terminal (zinc-950) */
+  --panel: #0b0b0e;                   /* rail izquierdo y panel inferior */
+  --cell: #111115;                    /* campos, bloque de resumen, superficies internas */
+  --tab-on: #1a1a20;                  /* pestaña activa en móvil y tooltips */
+  --hover: rgb(255 255 255 / 0.055);  /* hover sutil en acciones ghost */
+  --prompt-bg: rgb(255 255 255 / 0.02);
 
   /* Texto */
-  --text: #d8dfe6;        /* texto principal y bytes distintos de cero */
-  --muted: #8b97a3;       /* títulos de sección, direcciones, leyendas */
-  --dim: #7a8794;         /* bytes en cero, posiciones libres de la pila */
+  --text: #f4f4f5;                    /* texto principal (zinc-100) y bytes distintos de cero */
+  --muted: #a1a1aa;                   /* etiquetas secundarias, direcciones, acciones (zinc-400) */
+  --dim: #71717a;                     /* subtítulos, placeholders, etiquetas suaves (zinc-500) */
+  --zero: #3f3f46;                    /* bytes 00 en memoria y posiciones libres (zinc-700) */
 
-  /* Acentos */
-  --cmd: #5cc8d6;         /* comandos escritos, prompt, marca de CS:IP y de SP */
-  --ptr-bg: #0d2b31;      /* fondo de la fila de SP en la pila */
-  --ptr-text: #8fdde8;    /* texto de la fila de SP */
-  --hot-bg: #2a1f06;      /* fondo de "cambió en el último comando" */
-  --hot-text: #f6c765;    /* texto de "cambió en el último comando" */
+  /* Acento principal: azul pastel (shadcn blue-300) */
+  --cmd: #93c5fd;                     /* comandos, prompt, marca de CS:IP, indicador activo */
+  --ptr-bg: rgb(147 197 253 / 0.11);  /* fondo de IP, fila SP y botón Seguir */
+  --ptr-text: #bfdbfe;                /* texto de puntero activo (blue-200) */
+
+  /* Resaltado de cambio reciente: ámbar pastel (shadcn amber-300) */
+  --hot-bg: rgb(252 211 77 / 0.11);   /* fondo de "cambió en el último comando" */
+  --hot-text: #fcd34d;                /* texto de "cambió en el último comando" */
 
   /* Tipografía */
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
   --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Radios. Sin bordes ni sombras. */
-  --radius-sm: 2px;       /* celdas */
-  --radius-md: 4px;       /* pestañas */
-  --radius-lg: 6px;       /* panel flotante */
+  /* Radios y separación entre zonas */
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --surface-gap: 8px;
 
-  /* Medidas del panel flotante (lg en adelante) */
-  /* Crece con la ventana; en 1024 px se queda en 360 px para que las 77 columnas de `d` sigan entrando en la terminal */
-  --panel-width: clamp(360px, 34vw, 500px);
-  --panel-inset: 12px;
+  /* Rail izquierdo de CPU (lg >= 1024 px) */
+  --rail-width: 260px;
+  /* Altura fija del cuerpo del panel inferior (8 filas de memoria = cero salto al cambiar a Pila) */
+  --dock-body-height: 196px;
 }
 
 /*
-  Breakpoints (los de Tailwind). Las media queries no aceptan variables,
-  así que van escritos a mano en responsive.css:
-
+  Breakpoints mobile-first (en responsive.css):
     base   < 768 px   móvil: panel con pestañas arriba, terminal debajo
-    md    >= 768 px   tableta: panel en franja de dos columnas arriba, terminal debajo
-    lg    >= 1024 px  escritorio: terminal a pantalla completa, panel flotando a la derecha
-    xl    >= 1280 px  igual que lg (solo hay más aire para la terminal)
+    md    >= 768 px   tableta: panel superior en 2 columnas, terminal debajo
+    lg    >= 1024 px  notebook/escritorio: rail izquierdo CPU + terminal derecha + dock inferior navegable
 */
