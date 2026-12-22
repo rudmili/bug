@@ -2,7 +2,7 @@
 
 Simulador web del DEBUG de MS-DOS: escribe instrucciones assembler 8086, ejecútalas paso a paso y observa cómo cambian los registros, las banderas, la memoria y la pila.
 
-![Simulador en escritorio: terminal de DEBUG a la izquierda y panel de estado a la derecha](screenshots/desktop.png)
+![Simulador DEBUG 8086: rail izquierdo de registros y banderas, terminal de comandos y panel inferior navegable de memoria y pila](screenshots/desktop.png)
 
 ## Qué es
 
