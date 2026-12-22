@@ -128,7 +128,6 @@ src/
                       commands/ (parser, formatters, execution, memoryOps, manual, runner)
                       session/ (view, session, host, mock)
   service-worker.js   plantilla del modo sin conexión (vite.config.ts la completa)
-docs/                 especificación original y diseño de referencia
 ```
 
 La interfaz y la lógica se comunican solo a través de `src/types/debug.ts`: la lógica produce un `DebugView` después de cada línea, y la interfaz lo dibuja.
