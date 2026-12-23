@@ -2,6 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bug",
   "compatibility_date": "2026-12-22",
+  "routes": [
+    {
+      "pattern": "bug.mikell.com.ar",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
