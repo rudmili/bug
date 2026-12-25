@@ -176,12 +176,18 @@
   .app {
     display: grid;
     grid-template-columns: var(--rail-width) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: var(--surface-gap);
     padding: var(--surface-gap);
   }
 
-  /* .panel se aplana en el grid: rail ocupa columna 1, dock ocupa columna 2 fila 2 */
+  /* Barra de pestañas estilo editor sobre la columna de la terminal */
+  .tabbar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* .panel se aplana en el grid: rail ocupa columna 1, dock ocupa columna 2 fila 3 */
   .panel {
     display: contents;
     padding: 0;
@@ -211,20 +217,20 @@
   }
   .tool { justify-content: flex-start; padding: 0 8px; height: 30px; font-size: 11.5px; }
 
-  /* Terminal en columna 2, fila 1 */
+  /* Terminal en columna 2, fila 2 */
   .term {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 2;
   }
   .term__out { padding: 18px 24px 10px; font-size: 13.5px; line-height: 1.6; }
   .term__input-row { height: 42px; padding: 0 24px; }
   .term__prompt { font-size: 15px; }
   .term__input { font-size: 13.5px; }
 
-  /* Dock inferior navegable en columna 2, fila 2 */
+  /* Dock inferior navegable en columna 2, fila 3 */
   .panel__dock {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 3;
     gap: 0;
     border-radius: var(--radius-lg);
     background: var(--panel);

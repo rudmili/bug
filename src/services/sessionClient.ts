@@ -2,14 +2,18 @@ import { createSessionHost } from '../lib/session/host';
 import type { SessionRequest, SessionResponse } from '../lib/session/host';
 import type { DebugSession, DebugView, MemoryTarget, MemoryWindowName } from '../types/debug';
 
-/** Lo que la interfaz le pide a la sesión. Asíncrono: la sesión puede correr en otro hilo. */
+/** Lo que la interfaz le pide al simulador. Asíncrono: todas las pestañas comparten un único hilo. */
 export interface SessionClient {
+  /** Activa una pestaña: instantáneo si sigue en el pool LRU, o rehidratado desde `lines` y `clock`. */
+  activate(tabId: string, lines: string[], clock?: string | null): Promise<DebugView>;
   /** Sesión nueva con las líneas guardadas ya ejecutadas, desde la hora de arranque guardada (DebugView.clock). */
-  start(lines: string[], clock?: string | null): Promise<DebugView>;
-  submit(line: string): Promise<DebugView>;
-  reset(): Promise<DebugView>;
+  start(tabId: string, lines: string[], clock?: string | null): Promise<DebugView>;
+  submit(tabId: string, line: string): Promise<DebugView>;
+  reset(tabId: string): Promise<DebugView>;
   /** Mueve una ventana de memoria; null si la dirección no es válida. */
-  moveWindow(window: MemoryWindowName, to: MemoryTarget): Promise<DebugView | null>;
+  moveWindow(tabId: string, window: MemoryWindowName, to: MemoryTarget): Promise<DebugView | null>;
+  /** Libera la sesión en memoria de una pestaña cerrada. */
+  dispose(tabId: string): Promise<void>;
 }
 
 /** Omit que se reparte sobre cada variante de la unión (Omit sobre la unión entera perdería los campos propios). */
@@ -26,13 +30,15 @@ function clientFor(send: (request: SessionRequest) => void) {
       pending.set(id, { resolve, reject });
       send({ ...request, id } as SessionRequest);
     });
-  // Solo `window` puede responder null (dirección no válida)
+  // `activate`, `start`, `submit` y `reset` siempre devuelven una vista
   const view = (request: Request) => call(request) as Promise<DebugView>;
   const client: SessionClient = {
-    start: (lines, clock) => view({ type: 'start', lines, clock: clock ?? undefined }),
-    submit: (line) => view({ type: 'submit', line }),
-    reset: () => view({ type: 'reset' }),
-    moveWindow: (window, to) => call({ type: 'window', window, to }),
+    activate: (tabId, lines, clock) => view({ type: 'activate', tabId, lines, clock: clock ?? undefined }),
+    start: (tabId, lines, clock) => view({ type: 'start', tabId, lines, clock: clock ?? undefined }),
+    submit: (tabId, line) => view({ type: 'submit', tabId, line }),
+    reset: (tabId) => view({ type: 'reset', tabId }),
+    moveWindow: (tabId, window, to) => call({ type: 'window', tabId, window, to }),
+    dispose: (tabId) => call({ type: 'dispose', tabId }).then(() => undefined),
   };
   return {
     client,
@@ -47,7 +53,7 @@ function clientFor(send: (request: SessionRequest) => void) {
   };
 }
 
-/** La sesión en un Web Worker: un `g` largo no congela la página. */
+/** Todas las pestañas comparten un único Web Worker: un `g` largo no congela la página ni multiplica entornos JS. */
 export function createWorkerClient(): SessionClient {
   const worker = new Worker(new URL('../workers/debug.worker.ts', import.meta.url), { type: 'module' });
   const { client, receive, fail } = clientFor((request) => worker.postMessage(request));
@@ -57,11 +63,11 @@ export function createWorkerClient(): SessionClient {
 }
 
 /**
- * La sesión en el mismo hilo, con la misma interfaz. Para los tests y para ver el diseño:
+ * Las sesiones en el mismo hilo, con la misma interfaz. Para los tests y para ver el diseño:
  *   createLocalClient(createMockSession)   (lib/session/mock.ts)
  */
-export function createLocalClient(createSession: (clock?: string) => DebugSession): SessionClient {
-  const host = createSessionHost(createSession);
+export function createLocalClient(createSession: (clock?: string) => DebugSession, maxLive?: number): SessionClient {
+  const host = createSessionHost(createSession, maxLive);
   const { client, receive } = clientFor((request) => {
     // Asíncrono como el worker, para que la interfaz se comporte igual con los dos
     queueMicrotask(() => receive(host.handle(request)));

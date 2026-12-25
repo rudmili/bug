@@ -11,7 +11,8 @@ import { App } from './App';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { createWorkerClient } from './services/sessionClient';
 import { sharedProgram } from './services/share';
-import { useCommandLog } from './store/commandLogStore';
+import type { Program } from './services/share';
+import { MAX_TABS, selectActiveTab, useCommandLog } from './store/commandLogStore';
 
 // Modo sin conexión: sw.js solo existe en el build (vite.config.ts)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -22,16 +23,25 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
-// La sesión corre en un worker, creado una sola vez fuera de React (StrictMode monta App dos veces)
+// Todas las pestañas comparten un único worker, creado una sola vez fuera de React (StrictMode monta App dos veces)
 const client = createWorkerClient();
 
-// Programa compartido en el enlace (#p=…): sin nada guardado se abre directamente; si hay una sesión,
-// App pregunta antes de reemplazarla. El hash se quita para que recargar no lo vuelva a abrir.
+// Programa compartido en el enlace (#p=…): si solo hay una pestaña vacía se carga ahí; si ya hay
+// sesiones, se abre en una pestaña nueva sin pisarlas. Solo pide confirmación si se alcanzó MAX_TABS.
 const shared = sharedProgram(location.hash);
 if (shared) history.replaceState(null, '', location.pathname + location.search);
-const store = useCommandLog.getState();
-const pendingShared = shared && store.log.length > 0 ? shared : null;
-if (shared && !pendingShared) store.load(shared);
+let pendingShared: Program | null = null;
+if (shared) {
+  const store = useCommandLog.getState();
+  const active = selectActiveTab(store);
+  if (store.tabs.length === 1 && active.log.length === 0 && active.history.length === 0) {
+    store.load(active.id, shared, 'Compartido');
+  } else if (store.tabs.length < MAX_TABS) {
+    store.createTab({ title: 'Compartido', program: shared });
+  } else {
+    pendingShared = shared;
+  }
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

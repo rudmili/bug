@@ -9,7 +9,9 @@ import { createLocalClient } from './services/sessionClient';
 import type { SessionClient } from './services/sessionClient';
 import { sharedProgram } from './services/share';
 import type { Program } from './services/share';
-import { useCommandLog } from './store/commandLogStore';
+import { MAX_TABS, selectActiveTab, useCommandLog } from './store/commandLogStore';
+
+const activeTab = () => selectActiveTab(useCommandLog.getState());
 
 // jsdom no implementa los diálogos modales: lo justo para <dialog> con <form method="dialog"> y Escape
 beforeAll(() => {
@@ -48,7 +50,7 @@ async function setup(client: SessionClient = createLocalClient(createDebugSessio
 }
 
 beforeEach(() => {
-  useCommandLog.getState().clear();
+  useCommandLog.getState().resetAll();
   localStorage.clear();
 });
 
@@ -105,7 +107,7 @@ describe('App', () => {
   it('q olvida lo guardado para reconstruir la máquina pero no el historial', async () => {
     const { user, input, type } = await setup();
     await type('r ax', '1234', 'q');
-    expect(useCommandLog.getState().log).toEqual([]);
+    expect(activeTab().log).toEqual([]);
     await user.keyboard('{ArrowUp}');
     expect(input().value).toBe('q');
   });
@@ -125,7 +127,7 @@ describe('App', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reiniciar' }));
     expect(register('AX')).toBe('0000');
     expect(within(output()).getByText('DEBUG 8086')).toBeTruthy();
-    expect(useCommandLog.getState()).toMatchObject({ log: [], history: [] });
+    expect(activeTab()).toMatchObject({ log: [], history: [] });
   });
 
   it('Escape cierra el diálogo sin reiniciar', async () => {
@@ -139,7 +141,7 @@ describe('App', () => {
 
   it('las pestañas siguen el patrón de WAI-ARIA', async () => {
     const { user } = await setup();
-    const tabs = screen.getAllByRole('tab');
+    const tabs = within(screen.getByRole('tablist', { name: 'Secciones del panel' })).getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual(['Registros', 'Memoria', 'Pila']);
     expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
     expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1]);
@@ -206,9 +208,9 @@ describe('App', () => {
     let finish: (() => void) | undefined;
     const slow: SessionClient = {
       ...local,
-      submit: (line) =>
+      submit: (tabId, line) =>
         new Promise<DebugView>((resolve) => {
-          finish = () => void local.submit(line).then(resolve);
+          finish = () => void local.submit(tabId, line).then(resolve);
         }),
     };
     const { user, input, output } = await setup(slow);
@@ -218,7 +220,7 @@ describe('App', () => {
     // Como en DEBUG durante un `g`: no se escribe ni se envía nada hasta que termina
     await user.type(input(), 'u{Enter}');
     expect(input().value).toBe('');
-    expect(useCommandLog.getState().log).toEqual(['r']);
+    expect(activeTab().log).toEqual(['r']);
 
     finish!();
     await within(output()).findByText('-r');
@@ -242,7 +244,7 @@ describe('App: compartir, guardar y abrir', () => {
     await type('r ax', '1234', 'q', 'r bx', '5');
     await user.click(share);
     const url = new URL(await navigator.clipboard.readText());
-    const { clock } = useCommandLog.getState();
+    const { clock } = activeTab();
     expect(clock).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d\d$/);
     expect(sharedProgram(url.hash)).toEqual({ lines: ['r bx', '5'], clock });
     expect(screen.getByText('Enlace copiado').getAttribute('role')).toBe('status');
@@ -260,17 +262,18 @@ describe('App: compartir, guardar y abrir', () => {
     await type('a', 'nop', '');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(click).toHaveBeenCalledOnce();
-    expect(await saved!.text()).toBe(`@reloj ${useCommandLog.getState().clock}\na\nnop\n\n`);
+    expect(await saved!.text()).toBe(`@reloj ${activeTab().clock}\na\nnop\n\n`);
   });
 
-  it('Abrir carga un archivo directamente si no hay sesión', async () => {
+  it('Abrir carga un archivo directamente si la pestaña está vacía', async () => {
     const { user, register } = await setup();
     // Con saltos de Windows, como lo guardaría el Bloc de notas
     const file = new File(['r ax\r\n1234\r\n'], 'programa.txt', { type: 'text/plain' });
     await user.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, file);
     await screen.findByText('-r ax');
     expect(register('AX')).toBe('1234');
-    expect(useCommandLog.getState().log).toEqual(['r ax', '1234']);
+    expect(activeTab().log).toEqual(['r ax', '1234']);
+    expect(activeTab().title).toBe('programa');
   });
 
   it('Abrir un archivo con hora de arranque repite el programa desde esa hora', async () => {
@@ -278,29 +281,40 @@ describe('App: compartir, guardar y abrir', () => {
     const file = new File(['@reloj 2026-10-22T23:18:45.32\na\nmov ah,2c\nint 21\nint 3\n\ng\n'], 'programa.txt');
     await user.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, file);
     await screen.findByText('-g');
-    expect(useCommandLog.getState().clock).toBe('2026-10-22T23:18:45.32');
+    expect(activeTab().clock).toBe('2026-10-22T23:18:45.32');
     expect([register('CX'), register('DX')]).toEqual(['1712', '2D1D']);
   });
 
-  it('Abrir pregunta antes de reemplazar una sesión', async () => {
+  it('Abrir con una sesión activa abre una pestaña nueva sin pisarla', async () => {
     const { user, type, register } = await setup();
     await type('r bx', '5');
-    const file = new File(['r ax\n1234\n'], 'programa.txt');
+    const file = new File(['r ax\n1234\n'], 'otro.txt');
     await user.upload(document.querySelector<HTMLInputElement>('input[type=file]')!, file);
-    const dialog = await screen.findByRole('dialog', { name: '¿Abrir el archivo?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Abrir' }));
     await screen.findByText('-r ax');
     expect([register('AX'), register('BX')]).toEqual(['1234', '0000']);
+    expect(useCommandLog.getState().tabs).toHaveLength(2);
+    expect(activeTab().title).toBe('otro');
+
+    // La primera pestaña sigue intacta
+    const tablist = screen.getByRole('tablist', { name: 'Sesiones de simulación' });
+    await user.click(within(tablist).getByRole('tab', { name: 'Sesión 1' }));
+    await waitFor(() => expect(register('BX')).toBe('0005'));
+    expect(register('AX')).toBe('0000');
   });
 
-  it('un programa compartido con una sesión guardada espera confirmación', async () => {
-    useCommandLog.getState().load({ lines: ['r bx', '5'], clock: null });
+  it('un programa compartido cuando ya se alcanzó MAX_TABS espera confirmación', async () => {
+    const firstId = activeTab().id;
+    useCommandLog.getState().load(firstId, { lines: ['r bx', '5'], clock: null });
+    while (useCommandLog.getState().tabs.length < MAX_TABS) {
+      useCommandLog.getState().createTab();
+    }
+    useCommandLog.getState().selectTab(firstId);
     const { user, register } = await setup(undefined, { lines: ['r ax', '1234'], clock: null });
     expect(register('BX')).toBe('0005');
     const dialog = await screen.findByRole('dialog', { name: '¿Abrir el programa compartido?' });
     await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
     expect(register('BX')).toBe('0005');
-    expect(useCommandLog.getState().log).toEqual(['r bx', '5']);
+    expect(activeTab().log).toEqual(['r bx', '5']);
   });
 });
 
@@ -376,8 +390,8 @@ describe('App: un programa que lee el teclado', () => {
     await within(output()).findByText('Program terminated normally');
     expect(within(output()).getByText('ok')).toBeTruthy();
 
-    expect(useCommandLog.getState().log.slice(-3)).toEqual(['g', 'o', 'k']);
-    expect(useCommandLog.getState().history.at(-1)).toBe('g');
+    expect(activeTab().log.slice(-3)).toEqual(['g', 'o', 'k']);
+    expect(activeTab().history.at(-1)).toBe('g');
   });
 
   it('Enter, las flechas y Ctrl+C se mandan como teclas', async () => {
@@ -387,7 +401,79 @@ describe('App: un programa que lee el teclado', () => {
     await user.keyboard('{ArrowUp}');
     await user.keyboard('{Control>}c{/Control}');
     await within(output()).findByText('^C');
-    expect(useCommandLog.getState().log.slice(-2)).toEqual(['{Up}', '\x03']);
+    expect(activeTab().log.slice(-2)).toEqual(['{Up}', '\x03']);
     expect(input().placeholder).not.toMatch(/espera una tecla/);
+  });
+});
+
+describe('App: pestañas de simulación', () => {
+  const sessionTabs = () => screen.getByRole('tablist', { name: 'Sesiones de simulación' });
+
+  it('cada pestaña tiene su propia instancia independiente y sobrevive al recargar', async () => {
+    const first = await setup();
+    await first.type('r ax', '1111');
+    expect(first.register('AX')).toBe('1111');
+
+    await first.user.click(screen.getByRole('button', { name: 'Nueva pestaña' }));
+    await waitFor(() => expect(first.register('AX')).toBe('0000'));
+    await first.type('r ax', '2222');
+    expect(first.register('AX')).toBe('2222');
+
+    // Volver a la primera pestaña recupera su estado intacto
+    await first.user.click(within(sessionTabs()).getByRole('tab', { name: 'Sesión 1' }));
+    await waitFor(() => expect(first.register('AX')).toBe('1111'));
+    first.unmount();
+
+    // Al recargar vuelven ambas pestañas y la activa
+    const second = await setup();
+    expect(within(sessionTabs()).getAllByRole('tab').map((t) => t.textContent)).toEqual(['Sesión 1', 'Sesión 2']);
+    expect(second.register('AX')).toBe('1111');
+    await second.user.click(within(sessionTabs()).getByRole('tab', { name: 'Sesión 2' }));
+    await waitFor(() => expect(second.register('AX')).toBe('2222'));
+  });
+
+  it('renombra una pestaña con doble clic y cancela con Escape', async () => {
+    const { user } = await setup();
+    const tab = within(sessionTabs()).getByRole('tab', { name: 'Sesión 1' });
+
+    await user.dblClick(tab);
+    const input = screen.getByRole('textbox', { name: 'Renombrar pestaña' });
+    await user.clear(input);
+    await user.type(input, 'Descartado{Escape}');
+    expect(within(sessionTabs()).getByRole('tab', { name: 'Sesión 1' })).toBeTruthy();
+
+    await user.dblClick(within(sessionTabs()).getByRole('tab', { name: 'Sesión 1' }));
+    const edit = screen.getByRole('textbox', { name: 'Renombrar pestaña' });
+    await user.clear(edit);
+    await user.type(edit, 'TP 1{Enter}');
+    expect(within(sessionTabs()).getByRole('tab', { name: 'TP 1' })).toBeTruthy();
+  });
+
+  it('cierra pestañas vacías directo y pide confirmación si tienen comandos', async () => {
+    const { user, type, register } = await setup();
+    await type('r ax', '1234');
+    await user.click(screen.getByRole('button', { name: 'Nueva pestaña' }));
+    await waitFor(() => expect(register('AX')).toBe('0000'));
+
+    // Pestaña 2 está vacía: cierra sin diálogo
+    await user.click(screen.getByRole('button', { name: 'Cerrar Sesión 2' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(within(sessionTabs()).getAllByRole('tab')).toHaveLength(1);
+    await waitFor(() => expect(register('AX')).toBe('1234'));
+
+    // Pestaña 1 tiene comandos: pide confirmación y al confirmar la reemplaza por una limpia
+    await user.click(screen.getByRole('button', { name: 'Cerrar Sesión 1' }));
+    const dialog = screen.getByRole('dialog', { name: '¿Cerrar «Sesión 1»?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+    await waitFor(() => expect(register('AX')).toBe('0000'));
+    expect(within(sessionTabs()).getAllByRole('tab')).toHaveLength(1);
+  });
+
+  it('deshabilita el botón de nueva pestaña al alcanzar MAX_TABS', async () => {
+    const { user } = await setup();
+    const add = screen.getByRole('button', { name: 'Nueva pestaña' });
+    for (let i = 1; i < MAX_TABS; i++) await user.click(add);
+    expect(within(sessionTabs()).getAllByRole('tab')).toHaveLength(MAX_TABS);
+    expect(add).toHaveProperty('disabled', true);
   });
 });

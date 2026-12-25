@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
           type="button"
           className="crash__button"
           onClick={() => {
-            useCommandLog.getState().clear();
+            useCommandLog.getState().resetAll();
             window.location.reload();
           }}
         >
